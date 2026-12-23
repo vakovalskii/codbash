@@ -44,3 +44,16 @@ test('long project paths are cut and hashed, and codbash still finds the session
   assert.equal(folderOf(result), `-work-${'a'.repeat(194)}-58fult`);
   assert.equal(findSessionFile(result.target.sessionId, cwd).file, result.target.file);
 });
+
+test('a symlinked cwd is resolved, as Claude Code would see it', { skip: process.platform === 'win32' }, () => {
+  const real = path.join(home, 'real-project');
+  const link = path.join(home, 'linked-project');
+  fs.mkdirSync(real);
+  fs.symlinkSync(real, link);
+  assert.equal(folderOf(convertSession(codexSession(link), '', 'claude')), folderFor(real));
+});
+
+test('a decomposed cwd is recomposed on macOS', { skip: process.platform !== 'darwin' }, () => {
+  const cwd = '/work/\u0438\u0306';
+  assert.equal(folderOf(convertSession(codexSession(cwd), '', 'claude')), '-work--');
+});

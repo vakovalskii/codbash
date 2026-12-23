@@ -113,7 +113,10 @@ function readSession(sessionId, project) {
 
 function writeClaude(canonical, targetProject) {
   const newSessionId = crypto.randomUUID();
-  const cwd = targetProject || canonical.meta.cwd || os.homedir();
+  let cwd = targetProject || canonical.meta.cwd || os.homedir();
+  // Claude Code sees the resolved path, in NFC on macOS; keep it as is if it is gone
+  try { cwd = fs.realpathSync(cwd); } catch {}
+  if (process.platform === 'darwin') cwd = cwd.normalize('NFC');
   // `claude --resume` only looks in the folder named after the session's cwd
   const projectDir = path.join(CLAUDE_DIR, 'projects', claudeProjectKey(cwd));
 
