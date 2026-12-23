@@ -1,5 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -10,6 +11,7 @@ process.env.HOME = home;
 process.env.USERPROFILE = home;
 const { convertSession } = require('../src/convert');
 const { findSessionFile } = require('../src/data');
+const { deserializeSession } = require('../src/cloud');
 
 test.after(() => fs.rmSync(home, { recursive: true, force: true }));
 
@@ -56,4 +58,21 @@ test('a symlinked cwd is resolved, as Claude Code would see it', { skip: process
 test('a decomposed cwd is recomposed on macOS', { skip: process.platform !== 'darwin' }, () => {
   const cwd = '/work/\u0438\u0306';
   assert.equal(folderOf(convertSession(codexSession(cwd), '', 'claude')), '-work--');
+});
+
+test('a cloud session remapped to a local checkout goes into its Claude Code folder', () => {
+  const cwd = path.join(home, 'cloud_checkout v2');
+  fs.mkdirSync(cwd);
+  execFileSync('git', ['init', '-q'], { cwd });
+  execFileSync('git', ['remote', 'add', 'origin', 'https://github.com/user/repo.git'], { cwd });
+  codexSession(cwd);
+
+  const result = deserializeSession({
+    agent: 'claude',
+    sessionId: '019d54ed-0000-7000-8000-00000000c10d',
+    gitRemote: 'github.com/user/repo',
+    messages: [{ type: 'user', message: { role: 'user', content: 'hello' } }],
+  });
+
+  assert.equal(path.basename(path.dirname(result.file)), folderFor(cwd));
 });

@@ -246,7 +246,7 @@ function decryptSession(blob, key) {
 // ── Session Deserialization (Import) ─────────
 
 function deserializeSession(canonical) {
-  const { CLAUDE_DIR, CODEX_DIR, PROJECTS_DIR } = require('./data');
+  const { CLAUDE_DIR, CODEX_DIR, PROJECTS_DIR, claudeProjectKey } = require('./data');
   const agent = canonical.agent;
   const sid = canonical.sessionId;
 
@@ -257,7 +257,7 @@ function deserializeSession(canonical) {
     let historyProject;
     let remapNote = '';
     if (remapped) {
-      projectKey = remapped.replace(/[\/\.]/g, '-');
+      projectKey = claudeProjectKey(remapped);
       historyProject = remapped;
       remapNote = `Remapped to local project ${remapped} via git remote ${canonical.gitRemote}`;
     } else if (canonical.gitRemote) {
