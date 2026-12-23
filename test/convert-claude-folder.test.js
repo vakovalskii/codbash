@@ -9,6 +9,7 @@ const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'codbash-conv
 process.env.HOME = home;
 process.env.USERPROFILE = home;
 const { convertSession } = require('../src/convert');
+const { findSessionFile } = require('../src/data');
 
 test.after(() => fs.rmSync(home, { recursive: true, force: true }));
 
@@ -34,4 +35,12 @@ test('converted session goes into the folder Claude Code uses for its cwd', () =
   for (const project of [cwd, '']) {
     assert.equal(folderOf(convertSession(codexSession(cwd), project, 'claude')), folderFor(cwd));
   }
+});
+
+test('long project paths are cut and hashed, and codbash still finds the session', () => {
+  const cwd = '/work/' + 'a'.repeat(250);
+  const result = convertSession(codexSession(cwd), '', 'claude');
+  // suffix computed with _simple_hash from anthropics/claude-agent-sdk-python
+  assert.equal(folderOf(result), `-work-${'a'.repeat(194)}-58fult`);
+  assert.equal(findSessionFile(result.target.sessionId, cwd).file, result.target.file);
 });
