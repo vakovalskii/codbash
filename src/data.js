@@ -4460,6 +4460,11 @@ function isSystemMessage(text) {
   return false;
 }
 
+// The folder Claude Code keeps a project's sessions in, under ~/.claude/projects
+function claudeProjectKey(cwd) {
+  return cwd.replace(/[^a-zA-Z0-9]/g, '-');
+}
+
 function extractContent(raw) {
   if (!raw) return '';
   if (typeof raw === 'string') return raw;
@@ -6725,6 +6730,7 @@ module.exports = {
   MODEL_PRICING,
   findSessionFile,
   extractContent,
+  claudeProjectKey,
   isSystemMessage,
   loadOpenCodeDetail,
   loadCopilotDetail,

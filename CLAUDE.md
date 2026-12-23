@@ -64,7 +64,7 @@ docs/
 - **Node >= 18** — minimum supported version
 - **Single process** — server + static HTML in one process
 - **Template injection** — `html.js` reads CSS/JS files and injects via `split/join` (not `String.replace` which breaks on `$` characters in JS code)
-- **Project key encoding** — Claude paths encoded as `path.replace(/[\/\.]/g, '-')` — both slashes AND dots replaced with dashes
+- **Project key encoding** — Claude folder names come from `claudeProjectKey()` in `data.js` — every non-alphanumeric character becomes a dash
 - **Search index** — built in-memory on first query, cached 60 seconds. Do NOT remove the search index.
 - **Cost calculation** — uses real `usage` data from assistant messages (input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens) with per-model pricing in `MODEL_PRICING` object
 - **Active session detection** — reads Claude PID files + scans `ps` for all agent processes (claude, codex, opencode, kiro-cli, cursor-agent)
