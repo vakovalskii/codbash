@@ -4007,7 +4007,7 @@ function deleteSession(sessionId, project) {
   }
 
   // 1. Remove session JSONL file from project dir
-  const projectKey = project.replace(/[^a-zA-Z0-9-]/g, '-');
+  const projectKey = claudeProjectKey(project);
   const sessionFile = path.join(PROJECTS_DIR, projectKey, `${sessionId}.jsonl`);
   if (fs.existsSync(sessionFile)) {
     fs.unlinkSync(sessionFile);
@@ -4261,7 +4261,7 @@ function findSessionFile(sessionId, project) {
 
   // Try Claude projects dir (direct path if project known)
   if (project) {
-    const projectKey = project.replace(/[^a-zA-Z0-9-]/g, '-');
+    const projectKey = claudeProjectKey(project);
     const claudeFile = path.join(PROJECTS_DIR, projectKey, `${sessionId}.jsonl`);
     if (fs.existsSync(claudeFile)) return { file: claudeFile, format: 'claude' };
   }
@@ -4458,6 +4458,16 @@ function isSystemMessage(text) {
   if (t.startsWith('You are Codex')) return true;
   if (t.startsWith('Filesystem sandboxing')) return true;
   return false;
+}
+
+// The folder Claude Code keeps a project's sessions in, under ~/.claude/projects
+function claudeProjectKey(cwd) {
+  const key = cwd.replace(/[^a-zA-Z0-9]/g, '-');
+  if (key.length <= 200) return key;
+  // Longer names are cut and told apart by a hash of the full path
+  let hash = 0;
+  for (let i = 0; i < cwd.length; i++) hash = (hash * 31 + cwd.charCodeAt(i)) | 0;
+  return `${key.slice(0, 200)}-${Math.abs(hash).toString(36)}`;
 }
 
 function extractContent(raw) {
@@ -6725,6 +6735,7 @@ module.exports = {
   MODEL_PRICING,
   findSessionFile,
   extractContent,
+  claudeProjectKey,
   isSystemMessage,
   loadOpenCodeDetail,
   loadCopilotDetail,

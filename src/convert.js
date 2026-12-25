@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
-const { findSessionFile, extractContent, isSystemMessage } = require('./data');
+const { findSessionFile, extractContent, isSystemMessage, claudeProjectKey } = require('./data');
 
 const CLAUDE_DIR = path.join(os.homedir(), '.claude');
 const CODEX_DIR = path.join(os.homedir(), '.codex');
@@ -113,15 +113,18 @@ function readSession(sessionId, project) {
 
 function writeClaude(canonical, targetProject) {
   const newSessionId = crypto.randomUUID();
-  const projectKey = (targetProject || os.homedir()).replace(/[\/\.]/g, '-');
-  const projectDir = path.join(CLAUDE_DIR, 'projects', projectKey);
+  let cwd = targetProject || canonical.meta.cwd || os.homedir();
+  // Claude Code sees the resolved path, in NFC on macOS; keep it as is if it is gone
+  try { cwd = fs.realpathSync(cwd); } catch {}
+  if (process.platform === 'darwin') cwd = cwd.normalize('NFC');
+  // `claude --resume` only looks in the folder named after the session's cwd
+  const projectDir = path.join(CLAUDE_DIR, 'projects', claudeProjectKey(cwd));
 
   if (!fs.existsSync(projectDir)) {
     fs.mkdirSync(projectDir, { recursive: true });
   }
 
   const outFile = path.join(projectDir, `${newSessionId}.jsonl`);
-  const cwd = targetProject || canonical.meta.cwd || os.homedir();
   const lines = [];
 
   // Permission mode entry
