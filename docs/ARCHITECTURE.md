@@ -68,11 +68,11 @@ Total source: ~235 KB. Zero npm dependencies — only Node.js stdlib + system `s
 | PID files | `~/.claude/sessions/<SESSION_ID>.json` |
 
 **PROJECT_KEY** encoding: full path with `/` and `.` replaced by `-`.
-Example: `/Users/v.kovalskii/myproject` → `-Users-v-kovalskii-myproject`
+Example: `/Users/me/myproject` → `-Users-me-myproject`
 
 **history.jsonl** — one line per user message (index, no full content):
 ```json
-{"sessionId": "uuid", "project": "/Users/v.kovalskii/myproject", "timestamp": 1712345678000, "display": "fix the login bug", "pastedContents": {}}
+{"sessionId": "uuid", "project": "/Users/me/myproject", "timestamp": 1712345678000, "display": "fix the login bug", "pastedContents": {}}
 ```
 
 **Session JSONL** — full conversation, one JSON object per line:
